@@ -1,72 +1,9 @@
 {
-  "redirects": [
-    {
-      "source": "/finance",
-      "missing": [
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token" },
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token.0" }
-      ],
-      "destination": "/finance/login",
-      "permanent": false
-    },
-    {
-      "source": "/finance/",
-      "missing": [
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token" },
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token.0" }
-      ],
-      "destination": "/finance/login",
-      "permanent": false
-    },
-    {
-      "source": "/finance/budget",
-      "missing": [
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token" },
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token.0" }
-      ],
-      "destination": "/finance/login",
-      "permanent": false
-    },
-    {
-      "source": "/finance/goals",
-      "missing": [
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token" },
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token.0" }
-      ],
-      "destination": "/finance/login",
-      "permanent": false
-    },
-    {
-      "source": "/finance/transactions",
-      "missing": [
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token" },
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token.0" }
-      ],
-      "destination": "/finance/login",
-      "permanent": false
-    },
-    {
-      "source": "/finance/more",
-      "missing": [
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token" },
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token.0" }
-      ],
-      "destination": "/finance/login",
-      "permanent": false
-    },
-    {
-      "source": "/finance/accounts",
-      "missing": [
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token" },
-        { "type": "cookie", "key": "sb-mnuktfrpgtjtkwowfvrh-auth-token.0" }
-      ],
-      "destination": "/finance/login",
-      "permanent": false
-    }
-  ],
   "rewrites": [
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/admin/", "destination": "/admin/index.html" },
+    { "source": "/finance/login", "destination": "/finance/login.html" },
+    { "source": "/finance/login/", "destination": "/finance/login.html" },
     { "source": "/finance/accounts", "destination": "/finance/accounts.html" },
     { "source": "/finance/accounts/", "destination": "/finance/accounts.html" },
     { "source": "/finance/budget", "destination": "/finance/budget.html" },

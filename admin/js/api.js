@@ -126,11 +126,43 @@ const CUSTOMER_EMBED = `
 `
 
 export async function requireAdmin() {
+  const server = await fetch('/api/auth/session', { credentials: 'include' })
+  if (!server.ok) return { session: null, admin: false }
   const { data: { session } } = await sb.auth.getSession()
   if (!session) return { session: null, admin: false }
   const { data, error } = await sb.from('nh_admins').select('email,user_id').limit(1)
   if (error || !data?.length) return { session, admin: false }
   return { session, admin: true }
+}
+
+export async function loginWithServer({ email, password }) {
+  const res = await fetch('/api/auth/login', {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  })
+  const json = await res.json().catch(() => ({}))
+  if (!res.ok || !json.ok) {
+    const err = new Error(json.error || 'Inloggen mislukt.')
+    err.status = res.status
+    throw err
+  }
+  const { error } = await sb.auth.setSession({
+    access_token: json.access_token,
+    refresh_token: json.refresh_token
+  })
+  if (error) throw error
+  return json
+}
+
+export async function logoutWithServer() {
+  try {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+  } catch {
+    // Lokale Supabase-sessie wordt hieronder alsnog gewist.
+  }
+  await sb.auth.signOut()
 }
 
 export async function loadCustomers() {
@@ -342,6 +374,7 @@ export async function sendMailApi(payload) {
   if (!session?.access_token) throw new Error('Niet ingelogd.')
   const res = await fetch('/api/mail-send', {
     method: 'POST',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
       Authorization: 'Bearer ' + session.access_token

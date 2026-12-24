@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#93294E">
+<title>Inloggen · Fluweel</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/finance-ui/app.css">
+<script type="importmap">
+{
+  "imports": {
+    "@supabase/supabase-js": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/+esm",
+    "@supabase/ssr": "https://cdn.jsdelivr.net/npm/@supabase/ssr@0.12.5/+esm"
+  }
+}
+</script>
+</head>
+<body>
+<div class="wrap" style="padding-top:3rem">
+  <p class="brand">Fluweel</p>
+  <h1>Inloggen</h1>
+  <p class="lead">Alleen voor jou. Log in om je financiën te openen.</p>
+  <form id="login-form" class="card">
+    <label>E-mail
+      <input name="email" type="email" autocomplete="username" required>
+    </label>
+    <label>Wachtwoord
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <p id="login-msg" class="err" hidden></p>
+    <button type="submit">Inloggen</button>
+  </form>
+</div>
+<script type="module">
+import { createSb, showMsg } from '/finance-ui/app.js'
+
+const sb = createSb()
+const form = document.getElementById('login-form')
+const msg = document.getElementById('login-msg')
+
+const sessionRes = await fetch('/api/auth/session', { credentials: 'include' })
+if (sessionRes.ok) window.location.replace('/finance/')
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const submit = form.querySelector('button')
+  submit.disabled = true
+  showMsg(msg, '', 'err')
+  try {
+    const body = {
+      email: form.elements.email.value,
+      password: form.elements.password.value
+    }
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    })
+    const json = await res.json().catch(() => ({}))
+    if (!res.ok || !json.ok) {
+      showMsg(msg, json.error || 'Inloggen mislukt.', 'err')
+      return
+    }
+    const { error } = await sb.auth.setSession({
+      access_token: json.access_token,
+      refresh_token: json.refresh_token
+    })
+    if (error) {
+      showMsg(msg, 'Inloggen mislukt.', 'err')
+      return
+    }
+    window.location.replace('/finance/')
+  } catch {
+    showMsg(msg, 'Inloggen is tijdelijk niet beschikbaar.', 'err')
+  } finally {
+    submit.disabled = false
+  }
+})
+</script>
+</body>
+</html>
