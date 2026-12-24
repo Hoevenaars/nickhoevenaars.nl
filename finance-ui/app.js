@@ -40,6 +40,11 @@ export function createSb () {
 }
 
 export async function requireUser (sb) {
+  const server = await fetch('/api/auth/session', { credentials: 'include' })
+  if (!server.ok) {
+    window.location.replace('/finance/login')
+    throw new Error('not authenticated')
+  }
   const { data: { session } } = await sb.auth.getSession()
   if (!session?.user) {
     window.location.replace('/finance/login')

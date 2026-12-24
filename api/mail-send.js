@@ -9,8 +9,15 @@ import {
   toResendAttachments,
   storedAttachmentMeta
 } from '../lib/files.js'
+import { resolveServerSession } from '../lib/admin-auth.js'
 
 async function requireAdmin(req) {
+  const serverSession = await resolveServerSession(req)
+  if (!serverSession) {
+    const err = new Error('Niet ingelogd.')
+    err.status = 401
+    throw err
+  }
   const token = bearerToken(req)
   if (!token) {
     const err = new Error('Niet ingelogd.')
@@ -19,7 +26,7 @@ async function requireAdmin(req) {
   }
   const sb = userClient(token)
   const { data: { user }, error } = await sb.auth.getUser(token)
-  if (error || !user) {
+  if (error || !user || user.id !== serverSession.user_id) {
     const err = new Error('Niet ingelogd.')
     err.status = 401
     throw err
@@ -149,7 +156,7 @@ export default async function handler(req, res) {
 
     return json(res, 200, { ok: true, email: saved })
   } catch (err) {
-    console.error(err)
+    if (!err.status || err.status >= 500) console.error(err)
     return json(res, err.status || 500, { ok: false, error: err.message || 'Versturen mislukt.' })
   }
 }

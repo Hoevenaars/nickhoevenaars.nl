@@ -7,7 +7,7 @@ import {
   TODO_PROGRESS, TODO_PRIORITIES, TODO_LABEL_COLORS, labelColor,
   checklistStats, isOverdue, formatDueShort, fieldsForDone, fieldsForProgress,
   todosByBucket, nextSortOrder, nextBucketPosition, moveBucket, newChecklistItem, relativeTimeNl,
-  requireAdmin, loadCustomers, loadCustomer, loadCosts, loadLooseRevenues, loadLooseTodos, loadEmails, loadMailTemplates, loadTimeEntries, loadTodoBuckets, loadTodoLabels, loadTodoLabelLinks, loadTodoComments, setTodoLabels, sendMailApi, replaceAllocations,
+  requireAdmin, loginWithServer, logoutWithServer, loadCustomers, loadCustomer, loadCosts, loadLooseRevenues, loadLooseTodos, loadEmails, loadMailTemplates, loadTimeEntries, loadTodoBuckets, loadTodoLabels, loadTodoLabelLinks, loadTodoComments, setTodoLabels, sendMailApi, replaceAllocations,
   uploadPdfFile, signedPdfUrl, removePdfFile,
   upsert, remove, setPhase,
   daysSince, isoDate, addDays
@@ -2340,8 +2340,13 @@ async function onSubmit(e, modal) {
   const v = fd(form)
   try {
     if (kind === 'login') {
-      const { error } = await sb.auth.signInWithPassword({ email: v.email, password: v.password })
-      if (error) { app.innerHTML = loginView(error.message); bind(); return }
+      try {
+        await loginWithServer({ email: v.email, password: v.password })
+      } catch (err) {
+        app.innerHTML = loginView(err.message || 'Inloggen mislukt.')
+        bind()
+        return
+      }
       await boot()
       return
     }
@@ -2787,7 +2792,7 @@ function bind() {
     })
   }
   app.querySelectorAll('[data-action="logout"]').forEach((el) => el.addEventListener('click', async () => {
-    await sb.auth.signOut()
+    await logoutWithServer()
     session = null
     customers = []
     timeEntries = []
