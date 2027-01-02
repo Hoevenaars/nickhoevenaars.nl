@@ -2,6 +2,7 @@ import { json, headerValue, readRawBody } from '../lib/http.js'
 import { serviceClient } from '../lib/supabase.js'
 import { getReceivedEmail } from '../lib/resend.js'
 import { verifySvixSignature } from '../lib/webhook.js'
+import { csRecipient, relayCruiseStarter } from '../lib/cs-mail-bridge.js'
 import { isPersonalInbound } from '../lib/inbound-domain.js'
 import { headerLookup, inboundRow, matchParty, resolveThreadId } from '../lib/mail.js'
 
@@ -27,6 +28,10 @@ export default async function handler(req, res) {
     }
 
     const parsed = event.data || {}
+    if (event.type === 'email.received' && csRecipient(parsed.to)) {
+      const result = await relayCruiseStarter({ parsed, timestamp: headerValue(req, 'svix-timestamp'), getEmail: getReceivedEmail })
+      return json(res, result.status, { ok: result.status === 200, code: result.code })
+    }
     if (!isPersonalInbound(parsed.to)) return json(res, 200, { ok: true, ignored: 'recipient_outside_personal_scope' })
     const emailId = parsed.email_id
     if (!emailId) return json(res, 200, { ok: true, ignored: 'no_email_id' })
@@ -98,3 +103,4 @@ export default async function handler(req, res) {
     return json(res, err.status || 500, { ok: false, error: err.message || 'Webhook mislukt.' })
   }
 }
+
