@@ -2,6 +2,7 @@ import { json, headerValue, readRawBody } from '../lib/http.js'
 import { serviceClient } from '../lib/supabase.js'
 import { getReceivedEmail } from '../lib/resend.js'
 import { verifySvixSignature } from '../lib/webhook.js'
+import { isPersonalInbound } from '../lib/inbound-domain.js'
 import { headerLookup, inboundRow, matchParty, resolveThreadId } from '../lib/mail.js'
 
 export const config = {
@@ -26,6 +27,7 @@ export default async function handler(req, res) {
     }
 
     const parsed = event.data || {}
+    if (!isPersonalInbound(parsed.to)) return json(res, 200, { ok: true, ignored: 'recipient_outside_personal_scope' })
     const emailId = parsed.email_id
     if (!emailId) return json(res, 200, { ok: true, ignored: 'no_email_id' })
 
